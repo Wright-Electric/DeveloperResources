@@ -29,6 +29,20 @@ public:
   // Create the DeviceInfo and Heartbeat topics.
   DDS::ReturnCode_t join_domain(DDS::DomainId_t domain_id, int argc = 0, char* argv[] = nullptr);
 
+  // The OWNERSHIP_STRENGTH of the DeviceInfo and Heartbeat data writers (1 unless set, as the TMS QoS
+  // profiles have it), to be set before create_publishers(). Every TMS topic has EXCLUSIVE ownership:
+  // a device that lost its power and is back with the same identity is not heard by its peers while
+  // they still count its last session as there (up to its lease duration), unless it is the stronger.
+  void set_ownership_strength(CORBA::Long strength)
+  {
+    ownership_strength_ = strength;
+  }
+
+  CORBA::Long ownership_strength() const
+  {
+    return ownership_strength_;
+  }
+
   // Create publishers and data writers for the DeviceInfo and Heartbeat topics.
   DDS::ReturnCode_t create_publishers();
 
@@ -92,6 +106,7 @@ private:
   tms::HeartbeatDataWriter_var hb_dw_;
 
   uint32_t seq_num_;
+  CORBA::Long ownership_strength_ = 1;
 };
 
 #endif // HANDSHAKING_H
