@@ -122,7 +122,8 @@ DDS::ReturnCode_t Handshaking::create_publishers()
     return DDS::RETCODE_ERROR;
   }
 
-  const DDS::DataWriterQos& di_qos = Qos::DataWriter::fn_map.at(tms::topic::TOPIC_DEVICE_INFO)(device_id_);
+  DDS::DataWriterQos di_qos = Qos::DataWriter::fn_map.at(tms::topic::TOPIC_DEVICE_INFO)(device_id_);
+  di_qos.ownership_strength.value = ownership_strength_;
   DDS::DataWriter_var di_dw_base = pub->create_datawriter(di_topic_,
                                                           di_qos,
                                                           nullptr,
@@ -139,7 +140,8 @@ DDS::ReturnCode_t Handshaking::create_publishers()
     return DDS::RETCODE_ERROR;
   }
 
-  const DDS::DataWriterQos& hb_qos = Qos::DataWriter::fn_map.at(tms::topic::TOPIC_HEARTBEAT)(device_id_);
+  DDS::DataWriterQos hb_qos = Qos::DataWriter::fn_map.at(tms::topic::TOPIC_HEARTBEAT)(device_id_);
+  hb_qos.ownership_strength.value = ownership_strength_;
   DDS::DataWriter_var hb_dw_base = pub->create_datawriter(hb_topic_,
                                                           hb_qos,
                                                           nullptr,
