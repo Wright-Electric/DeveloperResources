@@ -83,11 +83,8 @@ private:
  *                   |                   [6s]        |   |
  *                   |                    |          V   V
  *                   +-[A,R]->MissedHeartbeat<-[3s]-select()->{ActiveMicrogridControllerState}
- *                   |          |
- *                   |        [10s]
- *                   |          |
- *                   |          V
- *                   +-[C]->NoControllers-->{CONFIG_ON_COMMS_LOSS}
+ *                   |
+ *                   +-[R,13s]->NoControllers-->{CONFIG_ON_COMMS_LOSS}
  *
  * <N>s: Schedule a timer to this state in <N> seconds
  * C: Cancel the timer to this state

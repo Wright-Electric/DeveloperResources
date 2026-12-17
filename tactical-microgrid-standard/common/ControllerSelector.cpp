@@ -43,7 +43,14 @@ void ControllerSelector::got_heartbeat(const tms::Heartbeat& hb)
     }
 
     it->second = Clock::now(); // Update last heartbeat
+
+    // NoControllers is due once nothing has been heard from any known controller for a heartbeat
+    // deadline and no_controllers_delay: counted from this heartbeat on, whichever controller sent it
+    // and whatever the selection makes of it. (It used to be started by MissedHeartbeat alone, so a
+    // backup lost together with the selected controller, or a late heartbeat too old to be selected
+    // on, kept it from ever firing.)
     cancel<NoControllers>();
+    schedule_once(NoControllers{}, heartbeat_deadline + no_controllers_delay);
 
     if (selected_.empty()) {
       if (!this->get_timer<NewController>()->active()) {
@@ -133,22 +140,6 @@ void ControllerSelector::timer_fired(Timer<MissedHeartbeat>& timer)
     missed_heartbeat_callback_(selected_);
   }
   schedule_once(LostController{}, lost_active_controller_delay);
-
-  // Start a No MC timer if the device has missed heartbeats from all MCs: from every other one, as
-  // the selected one has just missed its deadline (whatever the age of its last heartbeat reads now)
-  const TimePoint now = Clock::now();
-  bool no_avail_mc = true;
-  for (const auto& pair : all_controllers_) {
-    Sec age(0);
-    if (pair.first != selected_ && available(pair.second, now, age)) {
-      no_avail_mc = false;
-      break;
-    }
-  }
-
-  if (no_avail_mc) {
-    schedule_once(NoControllers{}, no_controllers_delay);
-  }
 }
 
 void ControllerSelector::timer_fired(Timer<LostController>&)
@@ -162,7 +153,7 @@ void ControllerSelector::timer_fired(Timer<LostController>&)
   selected_.clear();
 
   // Select a new controller if possible. If there are no recent controllers
-  // and we don't hear from another, the NoControllers timer will fire.
+  // and we don't hear from another, the NoControllers timer will fire (see got_heartbeat()).
   select_controller();
 }
 
