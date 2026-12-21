@@ -19,8 +19,14 @@ Handshaking::~Handshaking()
 
 void Handshaking::delete_all_entities()
 {
+  stop_heartbeats();
   delete_extra_entities();
   delete_entities(participant_);
+  // Made in the participant, gone with it: join_domain() and create_publishers() make them again
+  di_topic_ = nullptr;
+  hb_topic_ = nullptr;
+  di_dw_ = nullptr;
+  hb_dw_ = nullptr;
 }
 
 void Handshaking::delete_extra_entities()
