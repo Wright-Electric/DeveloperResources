@@ -266,6 +266,7 @@ public:
     auto key = *reinterpret_cast<const std::string*>(arg);
     if (active_timers_.count(key) == 0) {
       ACE_ERROR((LM_WARNING, "(%P|%t) WARNING: TimerHandler::handle_timeout: timer key %C does NOT exist\n", key.c_str()));
+      return 0;
     }
 
     auto timer = active_timers_[key];
