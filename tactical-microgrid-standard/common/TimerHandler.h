@@ -153,8 +153,9 @@ public:
     cancel_all();
 
     if (own_reactor_) {
-      delete timer_queue_;
+      // The reactor closes the timer queue it was given: before the queue is deleted
       delete reactor_;
+      delete timer_queue_;
     }
   }
 
